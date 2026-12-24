@@ -1,0 +1,188 @@
+@startuml
+hide circle
+skinparam linetype ortho
+skinparam entity {
+  BackgroundColor #F8FAFC
+  BorderColor #334155
+}
+
+entity clients {
+  * client_id : bigint <<PK>>
+  --
+  first_name : varchar
+  last_name : varchar
+  email : varchar
+  birth_date : date
+}
+
+entity client_phones {
+  * phone_id : bigint <<PK>>
+  --
+  client_id : bigint <<FK>>
+  phone : varchar
+  is_primary : boolean
+}
+
+entity masters {
+  * master_id : bigint <<PK>>
+  --
+  first_name : varchar
+  last_name : varchar
+  phone : varchar
+}
+
+entity specializations {
+  * specialization_id : bigint <<PK>>
+  --
+  name : varchar
+}
+
+entity master_specializations {
+  * master_id : bigint <<PK, FK>>
+  * specialization_id : bigint <<PK, FK>>
+}
+
+entity services {
+  * service_id : bigint <<PK>>
+  --
+  specialization_id : bigint <<FK>>
+  name : varchar
+  duration_min : integer
+  current_price : numeric
+}
+
+entity appointments {
+  * appointment_id : bigint <<PK>>
+  --
+  client_id : bigint <<FK>>
+  master_id : bigint <<FK>>
+  starts_at : timestamptz
+  ends_at : timestamptz
+  status : varchar
+}
+
+entity appointment_services {
+  * appointment_service_id : bigint <<PK>>
+  --
+  appointment_id : bigint <<FK>>
+  service_id : bigint <<FK>>
+  price_at_time : numeric
+}
+
+entity materials {
+  * material_id : bigint <<PK>>
+  --
+  name : varchar
+  unit : varchar
+}
+
+entity material_usage {
+  * usage_id : bigint <<PK>>
+  --
+  appointment_service_id : bigint <<FK>>
+  material_id : bigint <<FK>>
+  quantity_used : numeric
+}
+
+entity warehouses {
+  * warehouse_id : bigint <<PK>>
+  --
+  name : varchar
+}
+
+entity stock {
+  * warehouse_id : bigint <<PK, FK>>
+  * material_id : bigint <<PK, FK>>
+  --
+  quantity : numeric
+}
+
+entity suppliers {
+  * supplier_id : bigint <<PK>>
+  --
+  name : varchar
+  phone : varchar
+}
+
+entity material_suppliers {
+  * material_id : bigint <<PK, FK>>
+  * supplier_id : bigint <<PK, FK>>
+}
+
+entity stock_movements {
+  * movement_id : bigint <<PK>>
+  --
+  warehouse_id : bigint <<FK>>
+  material_id : bigint <<FK>>
+  supplier_id : bigint <<FK>>
+  movement_type : varchar
+  quantity : numeric
+}
+
+entity payments {
+  * payment_id : bigint <<PK>>
+  --
+  appointment_id : bigint <<FK>>
+  amount : numeric
+  payment_method : varchar
+  status : varchar
+}
+
+entity certificates {
+  * certificate_id : bigint <<PK>>
+  --
+  client_id : bigint <<FK>>
+  code : varchar
+  certificate_type : varchar
+  remaining_value : numeric
+}
+
+entity certificate_transactions {
+  * certificate_transaction_id : bigint <<PK>>
+  --
+  certificate_id : bigint <<FK>>
+  appointment_id : bigint <<FK>>
+  amount_change : numeric
+}
+
+entity reviews {
+  * review_id : bigint <<PK>>
+  --
+  client_id : bigint <<FK>>
+  appointment_id : bigint <<FK>>
+  rating : smallint
+}
+
+entity shifts {
+  * shift_id : bigint <<PK>>
+  --
+  master_id : bigint <<FK>>
+  starts_at : timestamptz
+  ends_at : timestamptz
+}
+
+clients ||--o{ client_phones
+clients ||--o{ appointments
+clients ||--o{ certificates
+clients ||--o{ reviews
+masters ||--o{ appointments
+masters ||--o{ shifts
+masters ||--o{ master_specializations
+specializations ||--o{ master_specializations
+specializations ||--o{ services
+appointments ||--o{ appointment_services
+services ||--o{ appointment_services
+appointment_services ||--o{ material_usage
+materials ||--o{ material_usage
+materials ||--o{ stock
+warehouses ||--o{ stock
+materials ||--o{ material_suppliers
+suppliers ||--o{ material_suppliers
+warehouses ||--o{ stock_movements
+materials ||--o{ stock_movements
+suppliers ||--o{ stock_movements
+appointments ||--o{ payments
+certificates ||--o{ certificate_transactions
+appointments ||--o{ certificate_transactions
+appointments ||--o| reviews
+@enduml
